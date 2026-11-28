@@ -4,7 +4,7 @@
   "version": "8.1.0",
   "description": "A native plugin for Facebook Login",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   },
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
@@ -13,6 +13,7 @@
   "files": [
     "android/src/main/",
     "android/build.gradle",
+    "android/proguard-rules.pro",
     "dist/",
     "docs/",
     "ios/Sources",
@@ -48,10 +49,10 @@
     "release": "np --no-tests --no-publish"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.0.0",
-    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "9.0.0-rc.1",
+    "@capacitor/core": "9.0.0-rc.1",
     "@capacitor/docgen": "^0.3.1",
-    "@capacitor/ios": "^8.0.0",
+    "@capacitor/ios": "9.0.0-rc.1",
     "@ionic/eslint-config": "^0.4.0",
     "@ionic/prettier-config": "^4.0.0",
     "@ionic/swiftlint-config": "^2.0.0",
@@ -64,9 +65,7 @@
     "swiftlint": "^2.0.0",
     "typescript": "^5.9.3"
   },
-  "dependencies": {
-    "@capacitor/core": "^8.0.0"
-  },
+  "dependencies": {},
   "prettier": "@ionic/prettier-config",
   "swiftlint": "@ionic/swiftlint-config",
   "eslintConfig": {
@@ -84,5 +83,8 @@
     "android": {
       "src": "android"
     }
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0-rc.1"
   }
 }
