@@ -2,7 +2,7 @@
 
 Create or select an app in the [Meta App Dashboard](https://developers.facebook.com/apps/), enable Facebook Login, and configure each platform that your Capacitor app supports.
 
-The plugin targets Capacitor 8, iOS 15 or later, and Android API 24 or later. It declares the native Facebook SDK dependencies, so do not add a second Facebook SDK dependency.
+The plugin targets Capacitor 9, iOS 16 or later, and Android API 26 or later. It declares the native Facebook SDK dependencies, so do not add a second Facebook SDK dependency.
 
 ## Android
 
@@ -37,43 +37,19 @@ The plugin declares `FBSDKCoreKit` and `FBSDKLoginKit` as dependencies for Cocoa
 The CocoaPods dependencies use `~> 18.1`, and Swift Package Manager resolves
 from `18.1.0` up to the next major version.
 
-In `ios/App/App/AppDelegate.swift`, initialize the SDK and forward the login callback URL:
+Initialize the SDK in the existing app delegate’s `application(_:didFinishLaunchingWithOptions:)`. Import `FBSDKCoreKit` in this file.
 
 ```swift
-import UIKit
-import Capacitor
-import FBSDKCoreKit
+FBSDKCoreKit.ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+return true
+```
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
+In the SwiftUI app’s existing `.onOpenURL` handler, forward the URL to both the Facebook SDK and Capacitor. Import `FBSDKCoreKit` alongside `Capacitor` in `App.swift`.
 
-    func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        ApplicationDelegate.shared.application(
-            application,
-            didFinishLaunchingWithOptions: launchOptions
-        )
-        return true
-    }
-
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-    ) -> Bool {
-        if ApplicationDelegate.shared.application(
-            app,
-            open: url,
-            sourceApplication: options[.sourceApplication] as? String,
-            annotation: options[.annotation]
-        ) {
-            return true
-        }
-        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-    }
+```swift
+.onOpenURL { url in
+    _ = FBSDKCoreKit.ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: [:])
+    SceneDelegateProxy.shared.handle(openURL: url)
 }
 ```
 
