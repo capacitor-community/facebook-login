@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0-rc.1"),
-        .package(url: "https://github.com/facebook/facebook-ios-sdk.git", .upToNextMajor(from: "18.1.0"))
+        .package(url: "https://github.com/facebook/facebook-ios-sdk.git", .upToNextMajor(from: "19.0.1"))
     ],
     targets: [
         .target(

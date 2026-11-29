@@ -24,7 +24,6 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
@@ -51,66 +50,65 @@ public class FacebookLogin extends Plugin {
         this.callbackManager = CallbackManager.Factory.create();
         this.logger = AppEventsLogger.newLogger(getContext());
 
-        LoginManager.getInstance()
-            .registerCallback(
-                callbackManager,
-                new FacebookCallback<LoginResult>() {
-                    @Override
-                    public void onSuccess(LoginResult loginResult) {
-                        Log.d(getLogTag(), "LoginManager.onSuccess");
+        LoginManager.getInstance().registerCallback(
+            callbackManager,
+            new FacebookCallback<LoginResult>() {
+                @Override
+                public void onSuccess(LoginResult loginResult) {
+                    Log.d(getLogTag(), "LoginManager.onSuccess");
 
-                        if (latestCallbackId == null) {
-                            Log.e(getLogTag(), "LoginManager.onSuccess: no plugin saved call found.");
-                        } else {
-                            PluginCall savedCall = bridge.getSavedCall(latestCallbackId);
+                    if (latestCallbackId == null) {
+                        Log.e(getLogTag(), "LoginManager.onSuccess: no plugin saved call found.");
+                    } else {
+                        PluginCall savedCall = bridge.getSavedCall(latestCallbackId);
 
-                            JSObject ret = new JSObject();
-                            ret.put("accessToken", accessTokenToJson(loginResult.getAccessToken()));
-                            ret.put("recentlyGrantedPermissions", collectionToJson(loginResult.getRecentlyGrantedPermissions()));
-                            ret.put("recentlyDeniedPermissions", collectionToJson(loginResult.getRecentlyDeniedPermissions()));
+                        JSObject ret = new JSObject();
+                        ret.put("accessToken", accessTokenToJson(loginResult.getAccessToken()));
+                        ret.put("recentlyGrantedPermissions", collectionToJson(loginResult.getRecentlyGrantedPermissions()));
+                        ret.put("recentlyDeniedPermissions", collectionToJson(loginResult.getRecentlyDeniedPermissions()));
 
-                            savedCall.resolve(ret);
+                        savedCall.resolve(ret);
 
-                            latestCallbackId = null;
-                            bridge.releaseCall(savedCall);
-                        }
-                    }
-
-                    @Override
-                    public void onCancel() {
-                        Log.d(getLogTag(), "LoginManager.onCancel");
-
-                        if (latestCallbackId == null) {
-                            Log.e(getLogTag(), "LoginManager.onCancel: no plugin saved call found.");
-                        } else {
-                            PluginCall savedCall = bridge.getSavedCall(latestCallbackId);
-
-                            JSObject ret = new JSObject();
-                            ret.put("accessToken", null);
-
-                            savedCall.resolve(ret);
-
-                            latestCallbackId = null;
-                            bridge.releaseCall(savedCall);
-                        }
-                    }
-
-                    @Override
-                    public void onError(@NonNull FacebookException exception) {
-                        Log.e(getLogTag(), "LoginManager.onError", exception);
-
-                        if (latestCallbackId == null) {
-                            Log.e(getLogTag(), "LoginManager.onError: no plugin saved call found.");
-                        } else {
-                            PluginCall savedCall = bridge.getSavedCall(latestCallbackId);
-                            savedCall.reject(exception.toString());
-
-                            latestCallbackId = null;
-                            bridge.releaseCall(savedCall);
-                        }
+                        latestCallbackId = null;
+                        bridge.releaseCall(savedCall);
                     }
                 }
-            );
+
+                @Override
+                public void onCancel() {
+                    Log.d(getLogTag(), "LoginManager.onCancel");
+
+                    if (latestCallbackId == null) {
+                        Log.e(getLogTag(), "LoginManager.onCancel: no plugin saved call found.");
+                    } else {
+                        PluginCall savedCall = bridge.getSavedCall(latestCallbackId);
+
+                        JSObject ret = new JSObject();
+                        ret.put("accessToken", null);
+
+                        savedCall.resolve(ret);
+
+                        latestCallbackId = null;
+                        bridge.releaseCall(savedCall);
+                    }
+                }
+
+                @Override
+                public void onError(@NonNull FacebookException exception) {
+                    Log.e(getLogTag(), "LoginManager.onError", exception);
+
+                    if (latestCallbackId == null) {
+                        Log.e(getLogTag(), "LoginManager.onError: no plugin saved call found.");
+                    } else {
+                        PluginCall savedCall = bridge.getSavedCall(latestCallbackId);
+                        savedCall.reject(exception.toString());
+
+                        latestCallbackId = null;
+                        bridge.releaseCall(savedCall);
+                    }
+                }
+            }
+        );
     }
 
     @PluginMethod
