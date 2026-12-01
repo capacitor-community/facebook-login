@@ -47,7 +47,7 @@ Facebook JavaScript SDK on Web.
 
 ## Installation
 
-This plugin targets Capacitor 9 (9.0.0-rc.1 or later), iOS 16 or later, and Android API 26 or later.
+This plugin targets Capacitor 9 (9.0.0 or later), iOS 16 or later, and Android API 26 or later.
 It declares the native Facebook SDK dependencies for both CocoaPods and Swift
 Package Manager.
 
@@ -351,17 +351,13 @@ Enables or disables advertiser ID collection on native platforms.
 
 Make all properties in T optional
 
-<code>{
- [P in keyof T]?: T[P];
- }</code>
+<code>{ [P in keyof T]?: T[P]; }</code>
 
 
 #### Record
 
 Construct a type with a set of properties K of type T
 
-<code>{
- [P in K]: T;
- }</code>
+<code>{ [P in K]: T; }</code>
 
 </docgen-api>
