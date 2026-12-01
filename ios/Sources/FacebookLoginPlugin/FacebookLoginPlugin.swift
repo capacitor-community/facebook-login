@@ -156,7 +156,11 @@ public class FacebookLoginPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
 
-            call.resolve(result as! [String: Any])
+            guard let profile = result as? [String: Any] else {
+                call.reject("Facebook returned an invalid profile.")
+                return
+            }
+            call.resolve(profile)
         }
     }
 

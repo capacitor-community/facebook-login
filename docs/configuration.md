@@ -2,7 +2,7 @@
 
 Create or select an app in the [Meta App Dashboard](https://developers.facebook.com/apps/), enable Facebook Login, and configure each platform that your Capacitor app supports.
 
-The plugin targets Capacitor 8, iOS 15 or later, and Android API 24 or later. It declares the native Facebook SDK dependencies, so do not add a second Facebook SDK dependency.
+The plugin targets Capacitor 9, iOS 16 or later, and Android API 26 or later. It declares the native Facebook SDK dependencies, so do not add a second Facebook SDK dependency.
 
 ## Android
 
@@ -28,52 +28,28 @@ Override the following in your app's `variables.gradle` only when you need a spe
 
 | Variable             | Artifact                              | Default  |
 | -------------------- | ------------------------------------- | -------- |
-| `facebookSDKVersion` | `com.facebook.android:facebook-login` | `18.3.0` |
+| `facebookSDKVersion` | `com.facebook.android:facebook-login` | `19.0.1` |
 
 ## iOS
 
 The plugin declares `FBSDKCoreKit` and `FBSDKLoginKit` as dependencies for CocoaPods and Swift Package Manager. Do not add the Facebook iOS SDK separately.
 
-The CocoaPods dependencies use `~> 18.1`, and Swift Package Manager resolves
-from `18.1.0` up to the next major version.
+The CocoaPods dependencies use `~> 19.0`, and Swift Package Manager resolves
+from `19.0.1` up to the next major version.
 
-In `ios/App/App/AppDelegate.swift`, initialize the SDK and forward the login callback URL:
+Initialize the SDK in the existing app delegate’s `application(_:didFinishLaunchingWithOptions:)`. Import `FBSDKCoreKit` in this file.
 
 ```swift
-import UIKit
-import Capacitor
-import FBSDKCoreKit
+FBSDKCoreKit.ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+return true
+```
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
+In the SwiftUI app’s existing `.onOpenURL` handler, forward the URL to both the Facebook SDK and Capacitor. Import `FBSDKCoreKit` alongside `Capacitor` in `App.swift`.
 
-    func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        ApplicationDelegate.shared.application(
-            application,
-            didFinishLaunchingWithOptions: launchOptions
-        )
-        return true
-    }
-
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-    ) -> Bool {
-        if ApplicationDelegate.shared.application(
-            app,
-            open: url,
-            sourceApplication: options[.sourceApplication] as? String,
-            annotation: options[.annotation]
-        ) {
-            return true
-        }
-        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-    }
+```swift
+.onOpenURL { url in
+    _ = FBSDKCoreKit.ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: [:])
+    SceneDelegateProxy.shared.handle(openURL: url)
 }
 ```
 
@@ -130,7 +106,7 @@ await FacebookLogin.initialize({
 });
 ```
 
-`initialize` is a no-op on Android and iOS because those SDKs are configured natively. Web defaults to Graph API `v26.0` and locale `en_US` when those options are omitted. See Meta's [Web login guide](https://developers.facebook.com/docs/facebook-login/web).
+`initialize` is a no-op on Android and iOS because those SDKs are configured natively. Web defaults to Graph API `v27.0` and locale `en_US` when those options are omitted. See Meta's [Web login guide](https://developers.facebook.com/docs/facebook-login/web).
 
 ## Next steps
 
